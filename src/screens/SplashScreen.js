@@ -5,13 +5,12 @@ import Video from 'react-native-video';
 const SplashScreen = ({ navigation }) => {
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigation.replace('AuthStack'); 
-    }, 4000); 
+  const timer = setTimeout(() => {
+    // do nothing, just wait
+  }, 8000);
 
-    return () => clearTimeout(timer);
-  }, []);
-
+  return () => clearTimeout(timer);
+}, []);
   return (
     <View style={styles.container}>
       <StatusBar hidden />

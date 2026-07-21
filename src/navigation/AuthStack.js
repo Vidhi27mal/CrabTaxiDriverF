@@ -5,7 +5,7 @@ import Login from '../auth/Login'
 
 import Register from '../auth/Register'
 import OtpScreen from '../auth/Otp'
-import ChooseVehicle from '../auth/ChooseVehicle'
+//import ChooseVehicle from '../auth/ChooseVehicle'
 
 const Stack = createNativeStackNavigator();
 
@@ -30,10 +30,7 @@ const AuthStack = () => {
             component={OtpScreen}
         ></Stack.Screen>
 
-        <Stack.Screen
-            name='ChooseVehicle'
-            component={ChooseVehicle}
-        ></Stack.Screen> 
+        
 
     </Stack.Navigator>
   )

@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import React, { useContext } from 'react'
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from '@react-native-vector-icons/ionicons';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 const Inbox = ({ navigation }) => {
@@ -42,7 +42,7 @@ const Inbox = ({ navigation }) => {
 
         <TouchableOpacity
           style={[styles.item, { borderColor: theme.primary }]}
-          onPress={() => navigation.navigate("MessagesScreen")}
+          onPress={() => navigation.navigate("MessageScreen")}
         >
           <Text style={[styles.itemText, { color: theme.text }]}>
             Messages

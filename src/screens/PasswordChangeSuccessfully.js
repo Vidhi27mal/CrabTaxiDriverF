@@ -1,0 +1,56 @@
+import React, { useContext } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import Icon from "@react-native-vector-icons/ionicons";
+import { ThemeContext } from '../Theme/ThemeContext'; 
+
+export default function RideCancelConfirmed({ navigation }) {
+
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      
+      <View style={[styles.iconWrapper, { backgroundColor: theme.primary }]}>
+        <Icon name="checkmark" size={90} color={theme.background} />
+      </View>
+
+      <Text style={[styles.title, { color: theme.text }]}>
+        Password Changed
+      </Text>
+
+      <Text style={[styles.subtitle, { color: theme.text }]}>
+        Successfully
+      </Text>
+
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  iconWrapper: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+
+  title: {
+    fontSize: 26,
+    fontWeight: 'bold',
+  },
+
+  subtitle: {
+    fontSize: 26,
+    fontWeight: 'bold',
+  },
+
+});

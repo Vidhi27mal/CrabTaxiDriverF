@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemeContext } from "../Theme/ThemeContext";
 import { registerDriver } from "../api/authApi";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Icon from "@react-native-vector-icons/ionicons";
 
 const Register = ({ navigation }) => {
   const { theme } = useContext(ThemeContext);
@@ -22,6 +23,8 @@ const Register = ({ navigation }) => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const validateEmail = (email) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -131,24 +134,48 @@ const Register = ({ navigation }) => {
             <Text style={styles.error}>{errors.email}</Text>
           )}
 
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
+<View style={styles.passwordContainer}>
+  <TextInput
+    style={styles.passwordInput}
+    placeholder="Password"
+    secureTextEntry={!showPassword}
+    value={password}
+    onChangeText={setPassword}
+  />
+
+  <TouchableOpacity
+    onPress={() => setShowPassword(!showPassword)}
+  >
+    <Icon
+      name={showPassword ? "eye-off" : "eye"}
+      size={22}
+      color="#00bf63"
+    />
+  </TouchableOpacity>
+</View>
           {errors.password && (
             <Text style={styles.error}>{errors.password}</Text>
           )}
 
-          <TextInput
-            style={styles.input}
-            placeholder="Confirm Password"
-            secureTextEntry
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-          />
+<View style={styles.passwordContainer}>
+  <TextInput
+    style={styles.passwordInput}
+    placeholder="Confirm Password"
+    secureTextEntry={!showConfirmPassword}
+    value={confirmPassword}
+    onChangeText={setConfirmPassword}
+  />
+
+  <TouchableOpacity
+    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+  >
+    <Icon
+      name={showConfirmPassword ? "eye-off" : "eye"}
+      size={22}
+      color="#00bf63"
+    />
+  </TouchableOpacity>
+</View>
           {errors.confirmPassword && (
             <Text style={styles.error}>{errors.confirmPassword}</Text>
           )}
@@ -217,5 +244,19 @@ const styles = StyleSheet.create({
   error: {
     color: "red",
     marginBottom: 10,
+  },
+  passwordContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#00bf63",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    marginBottom: 10,
+  },
+  
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 12,
   },
 });

@@ -1,35 +1,41 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { NavigationContainer } from '@react-navigation/native'
-import React from 'react'
-import SplashScreen from '../screens/SplashScreen'
-import AuthStack from './AuthStack'
-import DrawerNavigator from './DrawerNavigator'
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { NavigationContainer } from '@react-navigation/native';
+import React, { useContext } from 'react';
+
+import SplashScreen from '../screens/SplashScreen';
+import AuthStack from './AuthStack';
+import DrawerNavigator from './DrawerNavigator';
+//import ChooseVehicle from '../auth/ChooseVehicle';
+import { AuthContext } from '../component/AuthContext';
 
 const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
+  const { token, loading } = useContext(AuthContext);
+
+  if (loading) {
+    return <SplashScreen />;
+  }
+
   return (
-   <NavigationContainer>
-    <Stack.Navigator screenOptions={{headerShown: false}}>
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
 
-        <Stack.Screen 
-            name='Splash'
-            component={SplashScreen}
-        ></Stack.Screen>
+        {!token ? (
+          
+          <Stack.Screen name="AuthStack" component={AuthStack} />
 
-        <Stack.Screen 
-            name='AuthStack'
-            component={AuthStack}
-        ></Stack.Screen>
+        ) : (
+        
+          <>
+            
+            <Stack.Screen name="DrawerNavigator" component={DrawerNavigator} />
+          </>
+        )}
 
-        <Stack.Screen 
-            name='DrawerNavigator'
-            component={DrawerNavigator}
-        ></Stack.Screen>
-
-    </Stack.Navigator>
-   </NavigationContainer>
-  )
-}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+};
 
 export default AppNavigator;

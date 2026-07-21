@@ -1,39 +1,55 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import React, { useContext } from 'react'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useContext } from 'react';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { CommonActions } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthContext } from '../component/AuthContext';
 
 const CustomDrawer = ({ navigation }) => {
 
-
-
   const { theme, toggleTheme, isDark } = useContext(ThemeContext);
+  const { logout } = useContext(AuthContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
 
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-        
-        <TouchableOpacity 
+      <View style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 20
+      }}>
+
+        <TouchableOpacity
           onPress={() => navigation.closeDrawer()}
           style={styles.closeBtn}
         >
           <Ionicons name="close" size={30} color="red" />
         </TouchableOpacity>
 
-        <Ionicons name="person" style={[styles.profileIcon, { color: theme.text }]} />
+        <Ionicons
+          name="person"
+          style={[styles.profileIcon, { color: theme.text }]}
+        />
       </View>
 
-
-
-      {["Profile", "Inbox", "Earnings", "Documents", "Help", "Settings"].map(
+      {/* Menu Items */}
+      {["Profile", "Documents", "Help", "Settings"].map(
         (item) => (
-          <TouchableOpacity 
-            key={item} 
+          <TouchableOpacity
+            key={item}
             style={styles.menuItem}
             onPress={() => {
-              navigation.navigate(item);
+              if (item === "Documents") {
+                navigation.navigate("DocumentsStack", {
+                  screen: "Documents",
+                });
+              } else {
+                navigation.navigate(item);
+              }
+
               navigation.closeDrawer();
             }}
           >
@@ -44,30 +60,72 @@ const CustomDrawer = ({ navigation }) => {
         )
       )}
 
-      <TouchableOpacity style={styles.menuItem}>
-        <Text style={styles.logout}
-        onPress={() => navigation.navigate('Login')}>Log Out</Text>
+      {/* Logout */}
+      <TouchableOpacity
+        style={styles.menuItem}
+        onPress={async () => {
+
+          // ✅ Clear ALL stored auth data
+          await AsyncStorage.multiRemove([
+            "token",
+            "user",
+            "vehicleSelected"
+          ]);
+
+          // ✅ Context logout (if implemented)
+          if (logout) {
+            await logout();
+          }
+
+          // ✅ Reset navigation stack
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 0,
+              routes: [{ name: 'AuthStack' }],
+            })
+          );
+        }}
+      >
+        <Text style={styles.logout}>Logout</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity 
-        onPress={toggleTheme}
-        style={styles.night}
-      >
-        <Text style={{ color: theme.text, fontSize: 18 }}>
-          {isDark ? (
-            <Ionicons name="sunny" size={20} color="orange" />
-          ) : (
-            <Ionicons name="moon" size={20} color="black" />
-          )}
-        </Text>
-        <Text style={{ color: theme.text, fontSize: 18, marginLeft: 8 }}>
-    {isDark ? 'Day Mode' : 'Night Mode'}
+      {/* Theme Toggle */}
+      {/* My Ratings */}
+<TouchableOpacity
+  style={styles.menuItem}
+  onPress={() => {
+    navigation.navigate("MyRatings");
+    navigation.closeDrawer();
+  }}
+>
+  <Text style={[styles.menuText, { color: theme.text }]}>
+    ⭐ My Ratings
   </Text>
-      </TouchableOpacity>
+</TouchableOpacity>
+
+{/* Theme Toggle */}
+<TouchableOpacity
+  style={styles.themeRow}
+  onPress={toggleTheme}
+>
+  <Ionicons
+    name={isDark ? "sunny" : "moon"}
+    size={24}
+    color={isDark ? "orange" : theme.text}
+  />
+
+  <Text style={[styles.themeText, { color: theme.text }]}>
+    {isDark ? "Day Mode" : "Night Mode"}
+  </Text>
+</TouchableOpacity>
 
     </View>
-  )
-}
+  );
+};
+
+export default CustomDrawer;
+
+
 
 const styles = StyleSheet.create({
   container: {
@@ -133,11 +191,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 
-  night: {
+  themeRow: {
+    flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     marginTop: 25,
+    width: "100%",
+  },
+  
+  themeText: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginLeft: 8,
   },
 });
-
-export default CustomDrawer

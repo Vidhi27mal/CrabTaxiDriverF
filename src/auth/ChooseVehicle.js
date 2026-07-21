@@ -1,19 +1,21 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  Image
+  Image,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AuthContext } from "../component/AuthContext";
 
 const VEHICLES = [
   {
     id: "1",
     name: "Honda CR-V-Hybrid",
     number: "A66123",
-    image: require("../assets/car.png"), // replace with your car image
+    image: require("../assets/car.png"),
   },
   {
     id: "2",
@@ -24,39 +26,45 @@ const VEHICLES = [
 ];
 
 export default function ChooseVehicleScreen({ navigation }) {
-
   const [selectedId, setSelectedId] = useState("1");
+
+  const { setVehicleSelected } = useContext(AuthContext);
 
   const renderItem = ({ item }) => {
     const selected = item.id === selectedId;
 
     return (
       <TouchableOpacity
-        style={[
-          styles.card,
-          selected && styles.selectedCard
-        ]}
+        style={[styles.card, selected && styles.selectedCard]}
         onPress={() => setSelectedId(item.id)}
         activeOpacity={0.8}
       >
-        {/* Green Dot */}
-        <View style={[
-          styles.radioOuter,
-          selected && styles.radioSelected
-        ]} />
+        <View
+          style={[
+            styles.radioOuter,
+            selected && styles.radioSelected,
+          ]}
+        />
 
         <Image source={item.image} style={styles.carImage} />
 
         <Text style={styles.vehicleName}>{item.name}</Text>
         <Text style={styles.vehicleNumber}>{item.number}</Text>
-
       </TouchableOpacity>
     );
   };
 
+  // FIXED CONFIRM FUNCTION
+ const handleConfirm = async () => {
+  await AsyncStorage.setItem("vehicleSelected", "true");
+
+  setVehicleSelected(true);
+
+  navigation.replace("DrawerNavigator"); //  THIS IS REQUIRED
+};
+
   return (
     <View style={styles.container}>
-
       <Text style={styles.heading}>
         Please choose your Vehicle
       </Text>
@@ -70,17 +78,15 @@ export default function ChooseVehicleScreen({ navigation }) {
 
       <TouchableOpacity
         style={styles.confirmButton}
-        onPress={() => navigation.navigate("DrawerNavigator")}
+        onPress={handleConfirm}
       >
         <Text style={styles.confirmText}>Confirm</Text>
       </TouchableOpacity>
-
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
     backgroundColor: "#F5F5F5",
@@ -101,7 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 40,
     marginBottom: 30,
-    marginTop:20,
+    marginTop: 20,
     alignItems: "center",
     borderWidth: 1.5,
     borderColor: "#E0E0E0",
@@ -160,6 +166,5 @@ const styles = StyleSheet.create({
     color: "black",
     fontSize: 18,
     fontWeight: "600",
-  }
-
+  },
 });

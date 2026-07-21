@@ -25,7 +25,7 @@ export default function RatingScreen({ navigation }) {
 
    
       <Text style={[styles.title, { color: theme.primary }]}>
-        Ratings
+        Ratings from customer
       </Text>
 
       
