@@ -216,7 +216,7 @@ export default function RideScreen({ route, navigation }) {
 
     socket.on("rideCancelled", data => {
       console.log("Ride Cancelled:", data);
-  
+
       Alert.alert(
         "Ride Cancelled",
         data.message || "Ride cancelled successfully.",
@@ -228,18 +228,18 @@ export default function RideScreen({ route, navigation }) {
         ]
       );
     });
-  
+
     socket.on("rideStarted", data => {
       console.log(data);
       setRideStatus("started");
       setOtpVerified(true);
       Alert.alert("Ride Started");
     });
-  
+
     socket.on("rideCompleted", () => {
       setRideStatus("completed");
       setRideCompleted(true);
-  
+
       Alert.alert(
         "Ride Completed",
         "Ride has been completed successfully.",
@@ -251,22 +251,22 @@ export default function RideScreen({ route, navigation }) {
         ]
       );
     });
-  
+
     socket.on("rideError", err => {
       console.log("Ride Error:", err);
-  
+
       if (err.message === "Ride not started") return;
-  
+
       Alert.alert("Error", err.message);
     });
-  
+
     return () => {
       socket.off("rideCancelled");
       socket.off("rideStarted");
       socket.off("rideCompleted");
       socket.off("rideError");
     };
-  
+
   }, []);
   const openGoogleMaps = () => {
     const destination = rideStatus === 'accepted' ? pickupCoords : dropCoords;
@@ -306,18 +306,18 @@ export default function RideScreen({ route, navigation }) {
       selectedReason === "Other"
         ? cancelReason
         : selectedReason;
-  
+
     if (!finalReason.trim()) {
       Alert.alert("Please select a reason");
       return;
     }
-  
+
     socket.emit("cancelRideByDriver", {
       rideId: ride.rideId || ride._id,
       driverId,
       cancellationReason: finalReason,
     });
-  
+
     // Clear everything
     setShowCancelModal(false);
     setSelectedReason("");
@@ -424,7 +424,7 @@ export default function RideScreen({ route, navigation }) {
             Distance to Pickup: {Math.floor(distanceToPickup)} m
           </Text>
         )}
-        
+
 
         {rideStatus !== 'completed' && (
           <TouchableOpacity style={styles.greenButton} onPress={openGoogleMaps}>
@@ -432,28 +432,24 @@ export default function RideScreen({ route, navigation }) {
           </TouchableOpacity>
 
         )}
-        <TouchableOpacity
-          style={{
-            backgroundColor: "#ef4444",
-            height: 55,
-            justifyContent: "center",
-            alignItems: "center",
-            borderRadius: 12,
-            marginTop: 12,
-          }}
-          onPress={cancelRide}
-        >
-          <Text style={styles.buttonText}>
-            Cancel Ride
-          </Text>
-        </TouchableOpacity>
-        {rideStatus !== 'completed' && (
-          <TouchableOpacity
-            style={[styles.greenButton, { backgroundColor: '#2563eb' }]}
-            onPress={openChat}
-          >
-            <Text style={styles.buttonText}>Chat Passenger</Text>
-          </TouchableOpacity>
+        {rideStatus !== "completed" && (
+          <View style={styles.actionRow}>
+
+            <TouchableOpacity
+              style={[styles.actionButton, { backgroundColor: "#ef4444" }]}
+              onPress={cancelRide}
+            >
+              <Text style={styles.buttonText}>Cancel Ride</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionButton, { backgroundColor: "#2563eb" }]}
+              onPress={openChat}
+            >
+              <Text style={styles.buttonText}>Chat</Text>
+            </TouchableOpacity>
+
+          </View>
         )}
         {rideStatus === 'accepted' && reachedPickup && !otpVerified && (
           <>
@@ -493,112 +489,112 @@ export default function RideScreen({ route, navigation }) {
         )}
       </View>
       <Modal
-  visible={showCancelModal}
-  transparent
-  animationType="slide"
->
-  <View style={{
-    flex:1,
-    justifyContent:"flex-end",
-    backgroundColor:"rgba(0,0,0,0.4)"
-  }}>
-
-    <View style={{
-      backgroundColor:"#fff",
-      borderTopLeftRadius:25,
-      borderTopRightRadius:25,
-      padding:20
-    }}>
-
-      <Text
-        style={{
-          fontSize:20,
-          fontWeight:"bold",
-          marginBottom:15
-        }}
+        visible={showCancelModal}
+        transparent
+        animationType="slide"
       >
-        Cancel Ride
-      </Text>
+        <View style={{
+          flex: 1,
+          justifyContent: "flex-end",
+          backgroundColor: "rgba(0,0,0,0.4)"
+        }}>
 
-      {[
-        "Passenger not available",
-        "Vehicle issue",
-        "Traffic problem",
-        "Other"
-      ].map(reason => (
+          <View style={{
+            backgroundColor: "#fff",
+            borderTopLeftRadius: 25,
+            borderTopRightRadius: 25,
+            padding: 20
+          }}>
 
-        <TouchableOpacity
-          key={reason}
-          onPress={() => setSelectedReason(reason)}
-          style={{
-            padding:15,
-            backgroundColor:
-              selectedReason===reason
-                ? "#00A859"
-                : "#f2f2f2",
-            borderRadius:10,
-            marginBottom:10
-          }}
-        >
-          <Text
-            style={{
-              color:
-                selectedReason===reason
-                  ? "#fff"
-                  : "#000"
-            }}
-          >
-            {reason}
-          </Text>
-        </TouchableOpacity>
+            <Text
+              style={{
+                fontSize: 20,
+                fontWeight: "bold",
+                marginBottom: 15
+              }}
+            >
+              Cancel Ride
+            </Text>
 
-      ))}
+            {[
+              "Passenger not available",
+              "Vehicle issue",
+              "Traffic problem",
+              "Other"
+            ].map(reason => (
 
-      {selectedReason==="Other" && (
+              <TouchableOpacity
+                key={reason}
+                onPress={() => setSelectedReason(reason)}
+                style={{
+                  padding: 15,
+                  backgroundColor:
+                    selectedReason === reason
+                      ? "#00A859"
+                      : "#f2f2f2",
+                  borderRadius: 10,
+                  marginBottom: 10
+                }}
+              >
+                <Text
+                  style={{
+                    color:
+                      selectedReason === reason
+                        ? "#fff"
+                        : "#000"
+                  }}
+                >
+                  {reason}
+                </Text>
+              </TouchableOpacity>
 
-        <TextInput
-          placeholder="Write reason..."
-          value={cancelReason}
-          onChangeText={setCancelReason}
-          style={styles.input}
-        />
+            ))}
 
-      )}
+            {selectedReason === "Other" && (
 
-      <TouchableOpacity
-        style={styles.greenButton}
-        onPress={submitCancelRide}
-      >
-        <Text style={styles.buttonText}>
-          Confirm Cancellation
-        </Text>
-      </TouchableOpacity>
+              <TextInput
+                placeholder="Write reason..."
+                value={cancelReason}
+                onChangeText={setCancelReason}
+                style={styles.input}
+              />
 
-      <TouchableOpacity
-        style={{
-          marginTop:10,
-          alignItems:"center"
-        }}
-        onPress={()=>{
-          setShowCancelModal(false);
-          setSelectedReason("");
-          setCancelReason("");
-        }}
-      >
-        <Text
-          style={{
-            color:"red",
-            fontWeight:"bold"
-          }}
-        >
-          Close
-        </Text>
-      </TouchableOpacity>
+            )}
 
-    </View>
+            <TouchableOpacity
+              style={styles.greenButton}
+              onPress={submitCancelRide}
+            >
+              <Text style={styles.buttonText}>
+                Confirm Cancellation
+              </Text>
+            </TouchableOpacity>
 
-  </View>
-</Modal>
+            <TouchableOpacity
+              style={{
+                marginTop: 10,
+                alignItems: "center"
+              }}
+              onPress={() => {
+                setShowCancelModal(false);
+                setSelectedReason("");
+                setCancelReason("");
+              }}
+            >
+              <Text
+                style={{
+                  color: "red",
+                  fontWeight: "bold"
+                }}
+              >
+                Close
+              </Text>
+            </TouchableOpacity>
+
+          </View>
+
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -676,5 +672,28 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 17,
     fontWeight: '700',
+  },
+  actionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 15,
+  },
+  
+  actionButton: {
+    flex: 1,
+    height: 55,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 12,
+  },
+  
+  // optional spacing
+  actionButton: {
+    flex: 1,
+    height: 55,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 12,
+    marginHorizontal: 5,
   },
 });

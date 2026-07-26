@@ -9,13 +9,14 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import Icon from '@react-native-vector-icons/ionicons';
 import socket from "../socket/socket";
 import { ThemeContext } from "../Theme/ThemeContext";
 import { getMessages } from "../api/chatApi";
 
-const ChatScreen = ({ route }) => {
+const ChatScreen = ({ route , navigation }) => {
 
  const { roomId, ride, driverId } = route.params;
 
@@ -133,7 +134,23 @@ setMessages(res.data.data);
         backgroundColor: theme.background,
       }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
+    ><View style={styles.header}>
+    <TouchableOpacity
+      onPress={() =>
+        navigation.replace("RideScreen", {
+          ride,
+          driverId,
+        })
+      }
     >
+      <Icon name="close" size={28} color="#000" />
+    </TouchableOpacity>
+  
+    <Text style={styles.headerTitle}>Chat</Text>
+  
+    <View style={{ width: 28 }} />
+  </View>
+
 
       <FlatList
         ref={flatListRef}
@@ -229,6 +246,21 @@ const styles = StyleSheet.create({
 
     borderRadius: 25,
 
+  },
+  header: {
+    height: 60,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
+    backgroundColor: "#fff",
+  },
+  
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
   },
 
 });
