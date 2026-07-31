@@ -28,21 +28,41 @@ import {
 } from '../api/driverApi';
 
 import socket from '../socket/socket';
+import Sound from "react-native-sound";
 
 const DriverHome = ({ navigation }) => {
   const { user } = useContext(AuthContext);
+  Sound.setCategory("Playback");
+
+const playNotification = () => {
+  const sound = new Sound(
+    "notification.mp3",
+    Sound.MAIN_BUNDLE,
+    error => {
+      if (error) {
+        console.log("Sound Error:", error);
+        return;
+      }
+
+      sound.play(() => {
+        sound.release();
+      });
+    }
+  );
+};
 
   const [rideRequest, setRideRequest] = useState(null);
 
   useEffect(() => {
     socket.on('new-ride', rideData => {
       console.log('NEW RIDE RECEIVED', rideData);
-
+    
+      playNotification();  
+    
       setRideRequest(rideData);
-
+    
       Alert.alert('New Ride Request', 'You have a new ride');
     });
-
     return () => {
       socket.off('new-ride');
     };
