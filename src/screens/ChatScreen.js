@@ -15,7 +15,7 @@ import Icon from '@react-native-vector-icons/ionicons';
 import socket from "../socket/socket";
 import { ThemeContext } from "../Theme/ThemeContext";
 import { getMessages } from "../api/chatApi";
-
+import Sound from "react-native-sound";
 const ChatScreen = ({ route , navigation }) => {
 
  const { roomId, ride, driverId } = route.params;
@@ -58,7 +58,25 @@ setMessages(res.data.data);
     }
 
   };
+//sound 
+const messageSound = useRef(null);
+useEffect(() =>{
+  messageSound.current = new Sound(
+   'message.mp3',
+   Sound.MAIN_BUNDLE, 
+   error => {
+    if(error){
+      console.log('Failed to load Sound' , error);
+      return;
+    }
 
+    console.log('message sound loaded');
+   }
+  );
+  return () =>{
+    messageSound.current?.release();
+  }
+} , []);
   // Receive messages
  useEffect(() => {
   console.log("Registering newMessage listener");
@@ -66,6 +84,14 @@ setMessages(res.data.data);
   const handler = (message) => {
     console.log("Received message:", message);
     setMessages(prev => [...prev, message]);
+
+
+    //play sound
+    messageSound.current?.play(success =>{
+      if(!success){
+        console.log('sound failed');
+      }
+    });
   };
 
   socket.on("newMessage", handler);
