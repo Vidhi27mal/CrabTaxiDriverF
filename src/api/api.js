@@ -2,12 +2,11 @@ import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const API = axios.create({
-  baseURL:"https://simile-suds-large.ngrok-free.dev", 
+  baseURL: "https://camcabs-backend-3.onrender.com",
 });
 
 API.interceptors.request.use(
   async (config) => {
-
     const token = await AsyncStorage.getItem("token");
 
     if (token) {
@@ -16,7 +15,9 @@ API.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    return Promise.reject(error);
+  }
 );
 
 export default API;

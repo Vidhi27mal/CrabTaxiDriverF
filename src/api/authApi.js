@@ -100,3 +100,43 @@ export const changePassword = async (data) => {
     }
   
   };
+  export const verifyEmail = async (email, otp) => {
+    try {
+      const response = await API.post(
+        "/api/v1/users/verify-email",
+        {
+          email,
+          otp,
+        }
+      );
+  
+      return response.data;
+    } catch (error) {
+      console.log(
+        "VERIFY EMAIL ERROR:",
+        error.response?.data || error.message
+      );
+  
+      throw error;
+    }
+  };
+  
+  export const resendEmailVerification = async (email) => {
+    try {
+      const response = await API.post(
+        "/api/v1/users/resend-verification",
+        {
+          email,
+        }
+      );
+  
+      return response.data;
+    } catch (error) {
+      console.log(
+        "RESEND OTP ERROR:",
+        error.response?.data || error.message
+      );
+  
+      throw error;
+    }
+  };

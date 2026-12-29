@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 30,
     fontWeight: "600",
-    color: "#2ECC71",
+    color: "#F97316",
     textAlign: "center",
     marginBottom: 20,
   },
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
 
   selectedCard: {
-    borderColor: "#2ECC71",
+    borderColor: "#F97316",
   },
 
   radioOuter: {
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
 
   radioSelected: {
-    backgroundColor: "#2ECC71",
+    backgroundColor: "#F97316",
   },
 
   carImage: {
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     bottom: 50,
     left: 20,
     right: 20,
-    backgroundColor: "#2ECC71",
+    backgroundColor: "#F97316",
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: "center",

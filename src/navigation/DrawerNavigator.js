@@ -23,6 +23,7 @@ import Security from '../screens/Security'
 import Password from '../screens/Password'
 import ChangePassword from '../screens/ChangePassword'
 import PasswordChangeSuccessfully from '../screens/PasswordChangeSuccessfully.js'
+import EarningsScreen from '../screens/Earnings';
 
 
 
@@ -64,6 +65,7 @@ const DrawerNavigator = () => {
       <Drawer.Screen name='Password' component={Password} />
       <Drawer.Screen name='ChangePassword' component={ChangePassword} />
       <Drawer.Screen name='PasswordChangeSuccessfully' component={PasswordChangeSuccessfully} />
+      <Drawer.Screen name="Earnings" component={EarningsScreen}/>
 
 
     </Drawer.Navigator>

@@ -3,7 +3,7 @@ export const lightColors = {
   text: "#000",
   subText: "#666",
   card: "#fff",
-  primary: "#2ECC71",
+  primary: "#F97316",
   danger: "#E74C3C",
 };
 
@@ -12,6 +12,6 @@ export const darkColors = {
   text: "#fff",
   subText: "#aaa",
   card: "#1E1E1E",
-  primary: "#2ECC71",
+  primary: "#F97316",
   danger: "#E74C3C",
 };

@@ -4,11 +4,7 @@ export const DocumentContext = createContext();
 
 export const DocumentProvider = ({ children }) => {
 
-//   const [documents, setDocuments] = useState({
-//     license: null,
-//     insurance: null,
-//     rc: null,
-//   });
+
 
   const [docs, setDocs] = useState({
   driverLicense: null,

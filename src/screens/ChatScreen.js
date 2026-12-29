@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+import React, { useState, useEffect, useRef, useContext, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,285 +8,590 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+  StatusBar,
+} from 'react-native';
 
 import Icon from '@react-native-vector-icons/ionicons';
-import socket from "../socket/socket";
-import { ThemeContext } from "../Theme/ThemeContext";
-import { getMessages } from "../api/chatApi";
-import Sound from "react-native-sound";
-const ChatScreen = ({ route , navigation }) => {
+import socket from '../socket/socket';
+import { ThemeContext } from '../Theme/ThemeContext';
+import { getMessages } from '../api/chatApi';
+import Sound from 'react-native-sound';
 
- const { roomId, ride, driverId } = route.params;
+const ChatScreen = ({ route, navigation }) => {
+  const { roomId, ride, driverId } = route.params;
 
   const { theme } = useContext(ThemeContext);
 
   const [messages, setMessages] = useState([]);
-
-  const [text, setText] = useState("");
+  const [text, setText] = useState('');
 
   const flatListRef = useRef(null);
 
-  // Join Room
+  // =========================
+  // JOIN ROOM
+  // =========================
   useEffect(() => {
-  console.log("Joining room:", roomId);
+    console.log('Joining room:', roomId);
 
-  socket.emit("joinRoom", { roomId });
-}, [roomId]);
+    socket.emit('joinRoom', { roomId });
+  }, [roomId]);
 
-  // Load old messages
-  useEffect(() => {
-  console.log("Calling loadMessages()");
-  loadMessages();
-}, [roomId]);
+  // =========================
+// LOAD OLD MESSAGES
+// =========================
+const loadMessages = useCallback(async () => {
+  try {
+    console.log('Calling loadMessages()');
 
-  const loadMessages = async () => {
+    const res = await getMessages(roomId);
 
-    try {
+    console.log('MESSAGES API =', res.data);
 
-      const res = await getMessages(roomId);
-
-     console.log("MESSAGES API =", res.data);
-
-setMessages(res.data.data);
-
-    } catch (err) {
-
-      console.log(err);
-
-    }
-
-  };
-//sound 
-const messageSound = useRef(null);
-useEffect(() =>{
-  messageSound.current = new Sound(
-   'message.mp3',
-   Sound.MAIN_BUNDLE, 
-   error => {
-    if(error){
-      console.log('Failed to load Sound' , error);
-      return;
-    }
-
-    console.log('message sound loaded');
-   }
-  );
-  return () =>{
-    messageSound.current?.release();
+    setMessages(res.data.data);
+  } catch (err) {
+    console.log(err);
   }
-} , []);
-  // Receive messages
- useEffect(() => {
-  console.log("Registering newMessage listener");
+}, [roomId]);
 
-  const handler = (message) => {
-    console.log("Received message:", message);
-    setMessages(prev => [...prev, message]);
+useEffect(() => {
+  loadMessages();
+}, [loadMessages]);
 
+  // =========================
+  // MESSAGE SOUND
+  // =========================
+  const messageSound = useRef(null);
 
-    //play sound
-    messageSound.current?.play(success =>{
-      if(!success){
-        console.log('sound failed');
-      }
-    });
-  };
+  useEffect(() => {
+    messageSound.current = new Sound(
+      'message.mp3',
+      Sound.MAIN_BUNDLE,
+      error => {
+        if (error) {
+          console.log('Failed to load Sound', error);
+          return;
+        }
 
-  socket.on("newMessage", handler);
+        console.log('message sound loaded');
+      },
+    );
 
-  return () => {
-    console.log("Removing newMessage listener");
-    socket.off("newMessage", handler);
-  };
-}, []);
+    return () => {
+      messageSound.current?.release();
+    };
+  }, []);
 
-  // Send
+  // =========================
+  // RECEIVE MESSAGES
+  // =========================
+  useEffect(() => {
+    console.log('Registering newMessage listener');
+
+    const handler = message => {
+      console.log('Received message:', message);
+
+      setMessages(prev => [...prev, message]);
+
+      messageSound.current?.play(success => {
+        if (!success) {
+          console.log('sound failed');
+        }
+      });
+    };
+
+    socket.on('newMessage', handler);
+
+    return () => {
+      console.log('Removing newMessage listener');
+
+      socket.off('newMessage', handler);
+    };
+  }, []);
+
+  // =========================
+  // SEND MESSAGE
+  // =========================
   const send = () => {
-  if (!text.trim()) return;
+    if (!text.trim()) return;
 
-  console.log("Sending message...");
-  console.log({
-    roomId,
-    senderRole: "DRIVER",
-    senderId: driverId,
-    text,
-  });
+    console.log('Sending message...');
 
-  socket.emit("sendMessage", {
-    roomId,
-    senderRole: "DRIVER",
-    senderId: driverId,
-    text,
-  });
+    console.log({
+      roomId,
+      senderRole: 'DRIVER',
+      senderId: driverId,
+      text,
+    });
 
-  setText("");
-};
+    socket.emit('sendMessage', {
+      roomId,
+      senderRole: 'DRIVER',
+      senderId: driverId,
+      text,
+    });
 
+    setText('');
+  };
+
+  // =========================
+  // MESSAGE ITEM
+  // =========================
   const renderItem = ({ item }) => {
-
-    const mine = item.senderRole === "DRIVER";
+    const mine = item.senderRole === 'DRIVER';
 
     return (
-
       <View
         style={[
-          styles.message,
+          styles.messageRow,
           {
-            alignSelf: mine ? "flex-end" : "flex-start",
-            backgroundColor: mine ? "#2196F3" : "#ddd",
+            justifyContent: mine ? 'flex-end' : 'flex-start',
           },
         ]}
       >
-        <Text
-          style={{
-            color: mine ? "#fff" : "#000",
-          }}
+        {!mine && (
+          <View
+            style={[
+              styles.smallAvatar,
+              {
+                backgroundColor: theme.primary,
+              },
+            ]}
+          >
+            <Icon name="person" size={16} color="#fff" />
+          </View>
+        )}
+
+        <View
+          style={[
+            styles.message,
+            {
+              backgroundColor: mine
+                ? theme.primary
+                : theme.card,
+              borderBottomRightRadius: mine ? 5 : 18,
+              borderBottomLeftRadius: mine ? 18 : 5,
+              borderColor: theme.border || '#e5e7eb',
+            },
+          ]}
         >
-          {item.text}
-        </Text>
+          <Text
+            style={[
+              styles.messageText,
+              {
+                color: mine
+                  ? '#fff'
+                  : theme.text,
+              },
+            ]}
+          >
+            {item.text}
+          </Text>
+        </View>
       </View>
-
     );
-
   };
 
   return (
-
     <KeyboardAvoidingView
-      style={{
-        flex: 1,
-        backgroundColor: theme.background,
-      }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    ><View style={styles.header}>
-    <TouchableOpacity
-      onPress={() =>
-        navigation.replace("RideScreen", {
-          ride,
-          driverId,
-        })
-      }
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.background,
+        },
+      ]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Icon name="close" size={28} color="#000" />
-    </TouchableOpacity>
-  
-    <Text style={styles.headerTitle}>Chat</Text>
-  
-    <View style={{ width: 28 }} />
-  </View>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={theme.primary}
+      />
 
+      {/* ================= HEADER ================= */}
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.primary,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          style={styles.headerButton}
+          onPress={() => {
+            console.log('CROSS CLICKED');
+            navigation.goBack();
+          }}
+        >
+          <Icon
+            name="close"
+            size={25}
+            color="#fff"
+          />
+        </TouchableOpacity>
 
+        <View style={styles.headerCenter}>
+          <View style={styles.headerAvatar}>
+            <Icon
+              name="person"
+              size={21}
+              color={theme.primary}
+            />
+          </View>
+
+          <View>
+            <Text style={styles.headerTitle}>
+              Passenger
+            </Text>
+
+            <View style={styles.onlineRow}>
+              <View style={styles.onlineDot} />
+
+              <Text style={styles.onlineText}>
+                Active chat
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.headerRight}>
+          <Icon
+            name="chatbubble-ellipses-outline"
+            size={23}
+            color="#fff"
+          />
+        </View>
+      </View>
+
+      {/* ================= CHAT AREA ================= */}
       <FlatList
         ref={flatListRef}
         data={messages}
         renderItem={renderItem}
-        keyExtractor={(item, index) => index.toString()}
+        keyExtractor={(item, index) =>
+          item._id || index.toString()
+        }
+        contentContainerStyle={styles.chatContent}
+        showsVerticalScrollIndicator={false}
         onContentSizeChange={() =>
           flatListRef.current?.scrollToEnd({
             animated: true,
           })
         }
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <View
+              style={[
+                styles.emptyIcon,
+                {
+                  backgroundColor:
+                    theme.primary + '18',
+                },
+              ]}
+            >
+              <Icon
+                name="chatbubbles-outline"
+                size={38}
+                color={theme.primary}
+              />
+            </View>
+
+            <Text
+              style={[
+                styles.emptyTitle,
+                {
+                  color: theme.text,
+                },
+              ]}
+            >
+              Start a conversation
+            </Text>
+
+            <Text
+              style={[
+                styles.emptyText,
+                {
+                  color: theme.text + '80',
+                },
+              ]}
+            >
+              Send a message to communicate with the
+              passenger.
+            </Text>
+          </View>
+        }
       />
 
-      <View style={styles.bottom}>
+      {/* ================= INPUT AREA ================= */}
+      <View
+        style={[
+          styles.inputArea,
+          {
+            backgroundColor: theme.card,
+            borderTopColor:
+              theme.border || '#e5e7eb',
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.inputWrapper,
+            {
+              backgroundColor: theme.background,
+              borderColor:
+                theme.border || '#e5e7eb',
+            },
+          ]}
+        >
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Type a message..."
+            placeholderTextColor={
+              theme.text + '70'
+            }
+            style={[
+              styles.input,
+              {
+                color: theme.text,
+              },
+            ]}
+            multiline
+            maxLength={500}
+          />
 
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder="Type message..."
-          style={styles.input}
-        />
+          {text.length > 0 && (
+            <TouchableOpacity
+              onPress={() => setText('')}
+              style={styles.clearButton}
+            >
+              <Icon
+                name="close-circle"
+                size={19}
+                color={theme.text + '60'}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
 
         <TouchableOpacity
           onPress={send}
-          style={styles.send}
+          activeOpacity={0.8}
+          style={[
+            styles.send,
+            {
+              backgroundColor: text.trim()
+                ? theme.primary
+                : theme.primary + '70',
+            },
+          ]}
         >
-
           <Icon
             name="send"
             color="#fff"
-            size={22}
+            size={20}
           />
-
         </TouchableOpacity>
-
       </View>
-
     </KeyboardAvoidingView>
-
   );
-
 };
 
 export default ChatScreen;
 
 const styles = StyleSheet.create({
-
-  message: {
-
-    padding: 12,
-
-    margin: 8,
-
-    borderRadius: 10,
-
-    maxWidth: "75%",
-
+  container: {
+    flex: 1,
   },
 
-  bottom: {
+  // ================= HEADER =================
 
-    flexDirection: "row",
+  header: {
+    height: 75,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+  },
 
-    padding: 10,
+  headerButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+  },
 
+  headerCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  headerAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
+  },
+
+  headerTitle: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: '700',
+  },
+
+  onlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 3,
+  },
+
+  onlineDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#b7ffcf',
+    marginRight: 5,
+  },
+
+  onlineText: {
+    color: '#eafff2',
+    fontSize: 11,
+  },
+
+  headerRight: {
+    width: 42,
+    height: 42,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  // ================= CHAT =================
+
+  chatContent: {
+    paddingHorizontal: 14,
+    paddingTop: 18,
+    paddingBottom: 15,
+    flexGrow: 1,
+  },
+
+  messageRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginBottom: 10,
+  },
+
+  smallAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 7,
+  },
+
+  message: {
+    paddingHorizontal: 15,
+    paddingVertical: 11,
+    borderRadius: 18,
+    maxWidth: '76%',
+    borderWidth: 1,
+  },
+
+  messageText: {
+    fontSize: 15,
+    lineHeight: 21,
+  },
+
+  // ================= EMPTY =================
+
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 40,
+  },
+
+  emptyIcon: {
+    width: 75,
+    height: 75,
+    borderRadius: 38,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 18,
+  },
+
+  emptyTitle: {
+    fontSize: 19,
+    fontWeight: '700',
+    marginBottom: 7,
+  },
+
+  emptyText: {
+    textAlign: 'center',
+    fontSize: 13,
+    lineHeight: 19,
+  },
+
+  // ================= INPUT =================
+
+  inputArea: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: Platform.OS === 'ios' ? 15 : 10,
+    borderTopWidth: 1,
+  },
+
+  inputWrapper: {
+    flex: 1,
+    minHeight: 48,
+    maxHeight: 110,
+    borderRadius: 25,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 17,
+    paddingRight: 8,
   },
 
   input: {
-
     flex: 1,
+    fontSize: 15,
+    maxHeight: 90,
+    paddingVertical: 10,
+  },
 
-    borderWidth: 1,
-
-    borderColor: "#ccc",
-
-    borderRadius: 30,
-
-    paddingHorizontal: 15,
-
+  clearButton: {
+    padding: 5,
   },
 
   send: {
-
-    marginLeft: 10,
-
-    backgroundColor: "#2196F3",
-
-    justifyContent: "center",
-
-    alignItems: "center",
-
-    width: 50,
-
-    borderRadius: 25,
-
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    marginLeft: 9,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
   },
-  header: {
-    height: 60,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
-    backgroundColor: "#fff",
-  },
-  
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-
 });

@@ -1,9 +1,8 @@
-// src/socket/socket.js
-
 import { io } from "socket.io-client";
 
-const socket = io("https://simile-suds-large.ngrok-free.dev", {
+const socket = io("https://camcabs-backend-3.onrender.com", {
   transports: ["websocket"],
+  autoConnect: true,
 });
 
 export default socket;

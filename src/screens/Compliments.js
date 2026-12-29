@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   greenBar: {
     width: "70%",
     height: "100%",
-    backgroundColor: "#2ECC71",
+    backgroundColor: "#F97316",
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 20,

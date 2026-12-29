@@ -13,10 +13,11 @@ import {
 } from 'react-native';
 
 import Ionicons from '@react-native-vector-icons/ionicons';
-
 import { useFocusEffect } from '@react-navigation/native';
-
-import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import {
+  launchImageLibrary,
+  launchCamera,
+} from 'react-native-image-picker';
 
 import { ThemeContext } from '../Theme/ThemeContext';
 import { AuthContext } from '../component/AuthContext';
@@ -62,7 +63,10 @@ export default function ProfileScreen({ navigation }) {
   const [country, setCountry] = useState('');
   const [pincode, setPincode] = useState('');
 
+  // ============================================================
   // FETCH PROFILE
+  // ============================================================
+
   useFocusEffect(
     useCallback(() => {
       if (token) {
@@ -90,7 +94,9 @@ export default function ProfileScreen({ navigation }) {
       setFullname(profile?.fullname || '');
 
       setDateOfBirth(
-        profile?.dateOfBirth ? profile.dateOfBirth.split('T')[0] : '',
+        profile?.dateOfBirth
+          ? profile.dateOfBirth.split('T')[0]
+          : '',
       );
 
       setAvatar(profile?.avatar || null);
@@ -105,11 +111,8 @@ export default function ProfileScreen({ navigation }) {
       setOriginalPhoneNumber(userPhone);
 
       setDriverStatus(profile?.driverStatus || '');
-
       setApprovalStatus(profile?.profileApprovalStatus || '');
-
       setRating(profile?.rating || 0);
-
       setTotalTrips(profile?.totalTrips || 0);
 
       const address = profile?.address?.[0] || {};
@@ -121,6 +124,7 @@ export default function ProfileScreen({ navigation }) {
       setState(address?.state || '');
       setCountry(address?.country || '');
       setPincode(address?.pincode || '');
+
     } catch (error) {
       console.log(
         'FETCH PROFILE ERROR:',
@@ -128,12 +132,16 @@ export default function ProfileScreen({ navigation }) {
       );
 
       Alert.alert('Error', 'Failed to fetch profile');
+
     } finally {
       setLoading(false);
     }
   };
 
-  // PICK IMAGE
+  // ============================================================
+  // IMAGE PICKER
+  // ============================================================
+
   const pickImage = () => {
     launchImageLibrary(
       {
@@ -143,14 +151,20 @@ export default function ProfileScreen({ navigation }) {
       response => {
         if (response.didCancel) return;
 
-        if (response.assets && response.assets.length > 0) {
+        if (
+          response.assets &&
+          response.assets.length > 0
+        ) {
           setAvatar(response.assets[0].uri);
         }
       },
     );
   };
 
-  // OPEN CAMERA
+  // ============================================================
+  // CAMERA
+  // ============================================================
+
   const openCamera = () => {
     launchCamera(
       {
@@ -160,17 +174,26 @@ export default function ProfileScreen({ navigation }) {
       response => {
         if (response.didCancel) return;
 
-        if (response.assets && response.assets.length > 0) {
+        if (
+          response.assets &&
+          response.assets.length > 0
+        ) {
           setAvatar(response.assets[0].uri);
         }
       },
     );
   };
 
-  // UPDATE EMAIL AND PHONE NUMBER
+  // ============================================================
+  // UPDATE EMAIL
+  // ============================================================
+
   const updateEmail = async () => {
     if (email === originalEmail) {
-      Alert.alert('No Changes', 'Please enter a different email.');
+      Alert.alert(
+        'No Changes',
+        'Please enter a different email.',
+      );
       return;
     }
 
@@ -180,14 +203,30 @@ export default function ProfileScreen({ navigation }) {
         newEmail: email,
       });
 
-      Alert.alert('Success', 'Email updated successfully');
+      Alert.alert(
+        'Success',
+        'Email updated successfully',
+      );
+
       setOriginalEmail(email);
       setIsEditingEmail(false);
+
       fetchProfile();
+
     } catch (error) {
       console.log(error.response?.data);
+
+      Alert.alert(
+        'Error',
+        error?.response?.data?.message ||
+          'Failed to update email',
+      );
     }
   };
+
+  // ============================================================
+  // UPDATE PHONE
+  // ============================================================
 
   const updatePhone = async () => {
     try {
@@ -201,27 +240,37 @@ export default function ProfileScreen({ navigation }) {
         newPhoneNumber: phoneNumber,
       });
 
-      Alert.alert('Success', 'Phone number updated successfully');
+      Alert.alert(
+        'Success',
+        'Phone number updated successfully',
+      );
 
-      // Update original value after successful API call
       setOriginalPhoneNumber(phoneNumber);
-
       setIsEditingPhone(false);
 
       fetchProfile();
+
     } catch (error) {
       console.log(error?.response?.data);
 
       Alert.alert(
         'Error',
-        error?.response?.data?.message || 'Failed to update phone number',
+        error?.response?.data?.message ||
+          'Failed to update phone number',
       );
     }
   };
+
+  // ============================================================
   // SAVE PROFILE
+  // ============================================================
+
   const saveProfile = async () => {
     if (!fullname || !dateOfBirth) {
-      Alert.alert('Error', 'Fullname and DOB are required');
+      Alert.alert(
+        'Error',
+        'Fullname and DOB are required',
+      );
 
       return;
     }
@@ -231,11 +280,16 @@ export default function ProfileScreen({ navigation }) {
 
       const formData = new FormData();
 
-      formData.append('fullname', fullname);
+      formData.append(
+        'fullname',
+        fullname,
+      );
 
-      formData.append('dateOfBirth', dateOfBirth);
+      formData.append(
+        'dateOfBirth',
+        dateOfBirth,
+      );
 
-      // ADDRESS
       formData.append(
         'address',
         JSON.stringify([
@@ -251,10 +305,14 @@ export default function ProfileScreen({ navigation }) {
         ]),
       );
 
-      // IMAGE
-      if (avatar && !avatar.startsWith('https://')) {
+      if (
+        avatar &&
+        !avatar.startsWith('https://')
+      ) {
         formData.append('avatar', {
-          uri: avatar.startsWith('file://') ? avatar : `file://${avatar}`,
+          uri: avatar.startsWith('file://')
+            ? avatar
+            : `file://${avatar}`,
           type: 'image/jpeg',
           name: 'avatar.jpg',
         });
@@ -262,361 +320,753 @@ export default function ProfileScreen({ navigation }) {
 
       console.log('SENDING FORM DATA');
 
-      const response = await createDriverProfile(formData);
+      const response =
+        await createDriverProfile(formData);
 
-      console.log('SAVE PROFILE RESPONSE:', response);
+      console.log(
+        'SAVE PROFILE RESPONSE:',
+        response,
+      );
 
-      Alert.alert('Success', 'Profile saved successfully');
+      Alert.alert(
+        'Success',
+        'Profile saved successfully',
+      );
 
       fetchProfile();
+
     } catch (error) {
       console.log(
         'SAVE PROFILE ERROR:',
-        error?.response?.data || error.message,
+        error?.response?.data ||
+          error.message,
       );
 
       Alert.alert(
         'Error',
-        error?.response?.data?.message || 'Failed to save profile',
+        error?.response?.data?.message ||
+          'Failed to save profile',
       );
+
     } finally {
       setLoading(false);
     }
   };
 
+  // ============================================================
   // LOADER
+  // ============================================================
+
   if (loading) {
     return (
       <View
         style={[
           styles.loaderContainer,
           {
-            backgroundColor: theme.background,
+            backgroundColor:
+              theme.background,
           },
         ]}
       >
-        <ActivityIndicator size="large" color={theme.primary} />
+        <ActivityIndicator
+          size="large"
+          color={theme.primary}
+        />
       </View>
     );
   }
+
+  // ============================================================
+  // UI
+  // ============================================================
 
   return (
     <ScrollView
       style={[
         styles.container,
         {
-          backgroundColor: theme.background,
+          backgroundColor:
+            theme.background,
         },
       ]}
+      contentContainerStyle={styles.contentContainer}
       showsVerticalScrollIndicator={false}
     >
+
       {/* HEADER */}
+
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={28} color={theme.primary} />
+
+        <TouchableOpacity
+          style={[
+            styles.backButton,
+            {
+              backgroundColor:
+                theme.card,
+            },
+          ]}
+          onPress={() =>
+            navigation.goBack()
+          }
+        >
+          <Ionicons
+            name="arrow-back"
+            size={22}
+            color={theme.text}
+          />
         </TouchableOpacity>
 
-        <Text style={[styles.title, { color: theme.primary }]}>
-          Driver Profile
-        </Text>
+        <View style={styles.headerTextContainer}>
+          <Text
+            style={[
+              styles.title,
+              {
+                color: theme.text,
+              },
+            ]}
+          >
+            Driver Profile
+          </Text>
+
+          <Text
+            style={[
+              styles.subtitle,
+              {
+                color: theme.subText,
+              },
+            ]}
+          >
+            Manage your personal information
+          </Text>
+        </View>
+
       </View>
 
-      {/* AVATAR */}
-      <TouchableOpacity
-        style={styles.avatarBox}
-        onPress={() =>
-          Alert.alert('Select Image', 'Choose Option', [
-            {
-              text: 'Camera',
-              onPress: openCamera,
-            },
-            {
-              text: 'Gallery',
-              onPress: pickImage,
-            },
-            {
-              text: 'Cancel',
-              style: 'cancel',
-            },
-          ])
-        }
-      >
-        <Image
-          source={avatar ? { uri: avatar } : require('../assets/profile.jpg')}
-          style={styles.avatar}
-        />
+      {/* PROFILE PHOTO */}
 
-        <View style={styles.cameraIcon}>
-          <Ionicons name="camera" size={18} color="#fff" />
-        </View>
-      </TouchableOpacity>
+      <View style={styles.profileSection}>
 
-      {/* STATUS CARD */}
+        <TouchableOpacity
+          style={[
+            styles.avatarWrapper,
+            {
+              borderColor:
+                theme.primary,
+            },
+          ]}
+          onPress={() =>
+            Alert.alert(
+              'Profile Photo',
+              'Choose an option',
+              [
+                {
+                  text: 'Camera',
+                  onPress: openCamera,
+                },
+                {
+                  text: 'Gallery',
+                  onPress: pickImage,
+                },
+                {
+                  text: 'Cancel',
+                  style: 'cancel',
+                },
+              ],
+            )
+          }
+        >
+          <Image
+            source={
+              avatar
+                ? { uri: avatar }
+                : require('../assets/profile.jpg')
+            }
+            style={styles.avatar}
+          />
+
+          <View
+            style={[
+              styles.cameraIcon,
+              {
+                backgroundColor:
+                  theme.primary,
+              },
+            ]}
+          >
+            <Ionicons
+              name="camera"
+              size={17}
+              color="#fff"
+            />
+          </View>
+        </TouchableOpacity>
+
+        <Text
+          style={[
+            styles.profilePhotoText,
+            {
+              color: theme.text,
+            },
+          ]}
+        >
+          Profile Photo
+        </Text>
+
+        <Text
+          style={[
+            styles.profilePhotoSubText,
+            {
+              color: theme.subText,
+            },
+          ]}
+        >
+          Tap to change your photo
+        </Text>
+
+      </View>
+
+      {/* DRIVER STATUS */}
+
       <View
         style={[
           styles.card,
           {
-            borderColor: theme.primary,
+            backgroundColor:
+              theme.card,
           },
         ]}
       >
-        <Text style={[styles.cardTitle, { color: theme.primary }]}>
-          Driver Status
-        </Text>
 
-        <Text style={{ color: theme.text }}>Status : {driverStatus}</Text>
+        <View style={styles.sectionHeader}>
 
-        <Text style={{ color: theme.text }}>Approval : {approvalStatus}</Text>
+          <View
+            style={[
+              styles.sectionIcon,
+              {
+                backgroundColor:
+                  theme.primary + '18',
+              },
+            ]}
+          >
+            <Ionicons
+              name="speedometer-outline"
+              size={21}
+              color={theme.primary}
+            />
+          </View>
 
-        <Text style={{ color: theme.text }}>Rating : ⭐ {rating}</Text>
+          <View>
+            <Text
+              style={[
+                styles.cardTitle,
+                {
+                  color: theme.text,
+                },
+              ]}
+            >
+              Driver Status
+            </Text>
 
-        <Text style={{ color: theme.text }}>Total Trips : {totalTrips}</Text>
+            <Text
+              style={[
+                styles.cardSubtitle,
+                {
+                  color: theme.subText,
+                },
+              ]}
+            >
+              Your current driving information
+            </Text>
+          </View>
+
+        </View>
+
+        <View style={styles.statusGrid}>
+
+          <StatusItem
+            icon="radio-outline"
+            label="Status"
+            value={driverStatus}
+            theme={theme}
+          />
+
+          <StatusItem
+            icon="checkmark-circle-outline"
+            label="Approval"
+            value={approvalStatus}
+            theme={theme}
+          />
+
+          <StatusItem
+            icon="star-outline"
+            label="Rating"
+            value={`⭐ ${rating}`}
+            theme={theme}
+          />
+
+          <StatusItem
+            icon="car-outline"
+            label="Total Trips"
+            value={totalTrips}
+            theme={theme}
+          />
+
+        </View>
+
       </View>
 
       {/* PERSONAL DETAILS */}
+
       <View
         style={[
           styles.card,
           {
-            borderColor: theme.primary,
+            backgroundColor:
+              theme.card,
           },
         ]}
       >
-        <Text style={[styles.cardTitle, { color: theme.primary }]}>
-          Personal Details
-        </Text>
 
-        <TextInput
-          placeholder="Full Name"
-          placeholderTextColor="#888"
+        <SectionTitle
+          icon="person-outline"
+          title="Personal Details"
+          subtitle="Update your personal information"
+          theme={theme}
+        />
+
+        {/* FULL NAME */}
+
+        <Field
+          label="Full Name"
+          placeholder="Enter your full name"
           value={fullname}
           onChangeText={setFullname}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <TextInput
-          placeholder="DOB (YYYY-MM-DD)"
-          placeholderTextColor="#888"
+        {/* DATE OF BIRTH */}
+
+        <Field
+          label="Date of Birth"
+          placeholder="YYYY-MM-DD"
           value={dateOfBirth}
           onChangeText={setDateOfBirth}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <View style={styles.inputContainer}>
-          <TextInput
-            value={email}
-            editable={isEditingEmail}
-            onChangeText={setEmail}
-            placeholder="Email"
-            placeholderTextColor="#888"
-            style={[
-              styles.input,
-              {
-                color: theme.text,
-                borderColor: theme.primary,
-              },
-            ]}
-          />
+        {/* EMAIL */}
 
-          <TouchableOpacity
-            style={styles.editIcon}
-            onPress={() => {
-              if (isEditingEmail) {
-                updateEmail();
-              } else {
-                setIsEditingEmail(true);
-              }
-            }}
-          >
-            <Ionicons
-              name={isEditingEmail ? 'checkmark' : 'create-outline'}
-              size={22}
-              color={theme.primary}
-            />
-          </TouchableOpacity>
-        </View>
+        <EditableField
+          label="Email Address"
+          placeholder="Enter your email address"
+          value={email}
+          editable={isEditingEmail}
+          onChangeText={setEmail}
+          onPress={() => {
+            if (isEditingEmail) {
+              updateEmail();
+            } else {
+              setIsEditingEmail(true);
+            }
+          }}
+          isEditing={isEditingEmail}
+          theme={theme}
+          icon={
+            isEditingEmail
+              ? 'checkmark'
+              : 'create-outline'
+          }
+        />
 
-        <View style={styles.inputContainer}>
-          <TextInput
-            value={phoneNumber}
-            editable={isEditingPhone}
-            onChangeText={setPhoneNumber}
-            keyboardType="phone-pad"
-            placeholder="Phone Number"
-            placeholderTextColor="#888"
-            style={[
-              styles.input,
-              {
-                color: theme.text,
-                borderColor: theme.primary,
-              },
-            ]}
-          />
+        {/* PHONE */}
 
-          <TouchableOpacity
-            style={styles.editIcon}
-            onPress={() => {
-              if (isEditingPhone) {
-                updatePhone();
-              } else {
-                setIsEditingPhone(true);
-              }
-            }}
-          >
-            <Ionicons
-              name={isEditingPhone ? 'checkmark' : 'create-outline'}
-              size={22}
-              color={theme.primary}
-            />
-          </TouchableOpacity>
-        </View>
+        <EditableField
+          label="Phone Number"
+          placeholder="Enter your phone number"
+          value={phoneNumber}
+          editable={isEditingPhone}
+          onChangeText={setPhoneNumber}
+          keyboardType="phone-pad"
+          onPress={() => {
+            if (isEditingPhone) {
+              updatePhone();
+            } else {
+              setIsEditingPhone(true);
+            }
+          }}
+          isEditing={isEditingPhone}
+          theme={theme}
+          icon={
+            isEditingPhone
+              ? 'checkmark'
+              : 'create-outline'
+          }
+        />
+
       </View>
 
       {/* ADDRESS */}
+
       <View
         style={[
           styles.card,
           {
-            borderColor: theme.primary,
+            backgroundColor:
+              theme.card,
           },
         ]}
       >
-        <Text style={[styles.cardTitle, { color: theme.primary }]}>
-          Address
-        </Text>
 
-        <TextInput
-          placeholder="House Number"
-          placeholderTextColor="#888"
+        <SectionTitle
+          icon="location-outline"
+          title="Address"
+          subtitle="Keep your address details updated"
+          theme={theme}
+        />
+
+        <Field
+          label="House Number"
+          placeholder="Enter house number"
           value={houseNumber}
           onChangeText={setHouseNumber}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <TextInput
-          placeholder="Area"
-          placeholderTextColor="#888"
+        <Field
+          label="Area"
+          placeholder="Enter your area"
           value={area}
           onChangeText={setArea}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <TextInput
-          placeholder="Landmark"
-          placeholderTextColor="#888"
+        <Field
+          label="Landmark"
+          placeholder="Enter nearby landmark"
           value={landmark}
           onChangeText={setLandmark}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <TextInput
-          placeholder="City"
-          placeholderTextColor="#888"
+        <Field
+          label="City"
+          placeholder="Enter your city"
           value={city}
           onChangeText={setCity}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <TextInput
-          placeholder="State"
-          placeholderTextColor="#888"
+        <Field
+          label="State"
+          placeholder="Enter your state"
           value={state}
           onChangeText={setState}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <TextInput
-          placeholder="Country"
-          placeholderTextColor="#888"
+        <Field
+          label="Country"
+          placeholder="Enter your country"
           value={country}
           onChangeText={setCountry}
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
 
-        <TextInput
-          placeholder="Pincode"
-          placeholderTextColor="#888"
+        <Field
+          label="Pincode"
+          placeholder="Enter pincode"
           value={pincode}
           onChangeText={setPincode}
           keyboardType="numeric"
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              borderColor: theme.primary,
-            },
-          ]}
+          theme={theme}
         />
+
       </View>
 
       {/* SAVE BUTTON */}
+
       <TouchableOpacity
         style={[
           styles.saveBtn,
           {
-            backgroundColor: theme.primary,
+            backgroundColor:
+              theme.primary,
           },
         ]}
         onPress={saveProfile}
+        activeOpacity={0.85}
       >
-        <Text style={styles.saveText}>Save Profile</Text>
+
+        <Ionicons
+          name="checkmark-circle-outline"
+          size={21}
+          color="#fff"
+        />
+
+        <Text style={styles.saveText}>
+          Save Profile
+        </Text>
+
       </TouchableOpacity>
+
     </ScrollView>
   );
 }
 
+// ============================================================
+// SECTION TITLE COMPONENT
+// ============================================================
+
+const SectionTitle = ({
+  icon,
+  title,
+  subtitle,
+  theme,
+}) => {
+  return (
+    <View style={styles.sectionHeader}>
+
+      <View
+        style={[
+          styles.sectionIcon,
+          {
+            backgroundColor:
+              theme.primary + '18',
+          },
+        ]}
+      >
+        <Ionicons
+          name={icon}
+          size={21}
+          color={theme.primary}
+        />
+      </View>
+
+      <View style={styles.sectionTitleContent}>
+
+        <Text
+          style={[
+            styles.cardTitle,
+            {
+              color: theme.text,
+            },
+          ]}
+        >
+          {title}
+        </Text>
+
+        <Text
+          style={[
+            styles.cardSubtitle,
+            {
+              color: theme.subText,
+            },
+          ]}
+        >
+          {subtitle}
+        </Text>
+
+      </View>
+
+    </View>
+  );
+};
+
+// ============================================================
+// NORMAL FIELD
+// ============================================================
+
+const Field = ({
+  label,
+  placeholder,
+  value,
+  onChangeText,
+  keyboardType,
+  theme,
+}) => {
+  return (
+    <View style={styles.fieldContainer}>
+
+      <Text
+        style={[
+          styles.fieldLabel,
+          {
+            color: theme.text,
+          },
+        ]}
+      >
+        {label}
+      </Text>
+
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={
+          theme.subText
+        }
+        keyboardType={keyboardType}
+        style={[
+          styles.input,
+          {
+            color: theme.text,
+            backgroundColor:
+              theme.background,
+            borderColor:
+              theme.border || '#E5E5E5',
+          },
+        ]}
+      />
+
+    </View>
+  );
+};
+
+// ============================================================
+// EDITABLE FIELD
+// ============================================================
+
+const EditableField = ({
+  label,
+  placeholder,
+  value,
+  editable,
+  onChangeText,
+  onPress,
+  keyboardType,
+  isEditing,
+  theme,
+  icon,
+}) => {
+  return (
+    <View style={styles.fieldContainer}>
+
+      <Text
+        style={[
+          styles.fieldLabel,
+          {
+            color: theme.text,
+          },
+        ]}
+      >
+        {label}
+      </Text>
+
+      <View style={styles.editableContainer}>
+
+        <TextInput
+          value={value}
+          editable={editable}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={
+            theme.subText
+          }
+          keyboardType={keyboardType}
+          style={[
+            styles.input,
+            styles.editableInput,
+            {
+              color: theme.text,
+              backgroundColor:
+                theme.background,
+              borderColor:
+                theme.border || '#E5E5E5',
+            },
+          ]}
+        />
+
+        <TouchableOpacity
+          style={[
+            styles.editButton,
+            {
+              backgroundColor:
+                theme.primary + '15',
+            },
+          ]}
+          onPress={onPress}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name={icon}
+            size={21}
+            color={theme.primary}
+          />
+        </TouchableOpacity>
+
+      </View>
+
+    </View>
+  );
+};
+
+// ============================================================
+// STATUS ITEM
+// ============================================================
+
+const StatusItem = ({
+  icon,
+  label,
+  value,
+  theme,
+}) => {
+  return (
+    <View
+      style={[
+        styles.statusItem,
+        {
+          backgroundColor:
+            theme.background,
+        },
+      ]}
+    >
+
+      <Ionicons
+        name={icon}
+        size={20}
+        color={theme.primary}
+      />
+
+      <Text
+        style={[
+          styles.statusLabel,
+          {
+            color: theme.subText,
+          },
+        ]}
+      >
+        {label}
+      </Text>
+
+      <Text
+        style={[
+          styles.statusValue,
+          {
+            color: theme.text,
+          },
+        ]}
+        numberOfLines={1}
+      >
+        {value || '—'}
+      </Text>
+
+    </View>
+  );
+};
+
+// ============================================================
+// STYLES
+// ============================================================
+
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    padding: 16,
+  },
+
+  contentContainer: {
+    padding: 18,
+    paddingBottom: 45,
   },
 
   loaderContainer: {
@@ -625,84 +1075,255 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
+  // HEADER
+
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
-  },
-
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginLeft: 15,
-  },
-
-  avatarBox: {
-    alignSelf: 'center',
     marginBottom: 25,
   },
 
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    elevation: 2,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+  },
+
+  headerTextContainer: {
+    marginLeft: 13,
+    flex: 1,
+  },
+
+  title: {
+    fontSize: 25,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+
+  subtitle: {
+    fontSize: 13,
+    marginTop: 3,
+  },
+
+  // PROFILE PHOTO
+
+  profileSection: {
+    alignItems: 'center',
+    marginBottom: 28,
+  },
+
+  avatarWrapper: {
+    width: 126,
+    height: 126,
+    borderRadius: 63,
+    borderWidth: 3,
+    padding: 3,
+    position: 'relative',
+
+    elevation: 5,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
+
   avatar: {
-    width: 120,
-    height: 120,
+    width: '100%',
+    height: '100%',
     borderRadius: 60,
   },
 
   cameraIcon: {
     position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: '#000',
-    padding: 8,
-    borderRadius: 20,
+    right: -2,
+    bottom: 3,
+
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    borderWidth: 3,
+    borderColor: '#fff',
   },
 
+  profilePhotoText: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 12,
+  },
+
+  profilePhotoSubText: {
+    fontSize: 12,
+    marginTop: 3,
+  },
+
+  // CARD
+
   card: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 15,
+    borderRadius: 18,
+    padding: 17,
+    marginBottom: 18,
+
+    elevation: 2,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.06,
+    shadowRadius: 7,
+  },
+
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 20,
   },
 
+  sectionIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  sectionTitleContent: {
+    marginLeft: 11,
+    flex: 1,
+  },
+
   cardTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 15,
+    fontSize: 17,
+    fontWeight: '800',
   },
 
-  inputContainer: {
-    position: 'relative',
-    marginBottom: 14,
+  cardSubtitle: {
+    fontSize: 12,
+    marginTop: 3,
   },
 
-  input: {
-    borderWidth: 1.2,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    paddingRight: 45,
+  // STATUS
+
+  statusGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+
+  statusItem: {
+    width: '48%',
+    borderRadius: 13,
+    padding: 13,
     marginBottom: 10,
   },
 
-  editIcon: {
-    position: 'absolute',
-    right: 12,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
+  statusLabel: {
+    fontSize: 11,
+    marginTop: 7,
   },
 
-  saveBtn: {
-    padding: 16,
+  statusValue: {
+    fontSize: 14,
+    fontWeight: '700',
+    marginTop: 3,
+  },
+
+  // FORM
+
+  fieldContainer: {
+    marginBottom: 17,
+  },
+
+  fieldLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+
+  input: {
+    minHeight: 50,
+    borderWidth: 1,
     borderRadius: 12,
+
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+
+    fontSize: 14,
+  },
+
+  editableContainer: {
+    position: 'relative',
+  },
+
+  editableInput: {
+    paddingRight: 52,
+  },
+
+  editButton: {
+    position: 'absolute',
+
+    right: 8,
+    top: 7,
+
+    width: 36,
+    height: 36,
+
+    borderRadius: 10,
+
     alignItems: 'center',
-    marginBottom: 40,
+    justifyContent: 'center',
+  },
+
+  // SAVE
+
+  saveBtn: {
+    minHeight: 54,
+    borderRadius: 15,
+
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    marginTop: 3,
+
+    elevation: 4,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 7,
   },
 
   saveText: {
     color: '#fff',
-    fontWeight: 'bold',
+    fontWeight: '800',
     fontSize: 16,
+    marginLeft: 8,
   },
+
 });

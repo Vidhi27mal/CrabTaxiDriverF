@@ -174,3 +174,95 @@ export const changeEmail = data => API.post('/api/v1/users/change-email', data);
 
 export const changePhoneNumber = data =>
   API.post('/api/v1/users/change-phone-number', data);
+// GET DRIVER EARNINGS
+export const getDriverEarningsAPI = async () => {
+  try {
+    const token = await AsyncStorage.getItem("token");
+
+    const res = await API.get(
+      "/api/v1/driver/earnings",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    console.log("DRIVER EARNINGS API:", res.data);
+
+    return res.data;
+
+  } catch (error) {
+    console.log(
+      "GET DRIVER EARNINGS ERROR:",
+      error.response?.data || error.message
+    );
+
+    throw error;
+  }
+};
+export const getDriverDrivingTimeAPI = async () => {
+  try {
+    const token = await AsyncStorage.getItem("token");
+
+    const res = await API.get(
+      "/api/v1/driver/driving-time",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return res.data;
+  } catch (error) {
+    console.log(
+      "DRIVING TIME API ERROR:",
+      error.response?.data || error.message
+    );
+
+    throw error;
+  }
+};
+export const getDriverEarningsHistoryAPI = async () => {
+  const response = await API.get("/api/v1/driver/earnings/history");
+  return response.data;
+};
+
+export const getDriverWeeklyEarningsHistoryAPI = async () => {
+  const response = await API.get("/api/v1/driver/earnings/weekly-history");
+  return response.data;
+};
+export const startDriverBreakAPI = async () => {
+  try {
+    const response = await API.patch('/api/v1/driver/break-on');
+
+    console.log('BREAK ON API:', response.data);
+
+    return response.data;
+  } catch (error) {
+    console.log(
+      'BREAK ON API ERROR:',
+      error.response?.data || error.message
+    );
+
+    throw error;
+  }
+};
+
+export const endDriverBreakAPI = async () => {
+  try {
+    const response = await API.patch('/api/v1/driver/break-off');
+
+    console.log('BREAK OFF API:', response.data);
+
+    return response.data;
+  } catch (error) {
+    console.log(
+      'BREAK OFF API ERROR:',
+      error.response?.data || error.message
+    );
+
+    throw error;
+  }
+};
